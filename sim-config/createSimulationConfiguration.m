@@ -3,7 +3,7 @@ function p = createSimulationConfiguration( cdacType, mismatchStd, testType )
   arguments
     cdacType = "bridge"
     mismatchStd = 0.01
-    testType = "fft"
+    testType = "static"
   end
   p.cdacType = cdacType;
   p.mismatchStd = mismatchStd;
