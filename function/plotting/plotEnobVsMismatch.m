@@ -1,13 +1,13 @@
 function plotEnobVsMismatch()
-  %% Random capacitor mismatch
-  mismatchStdValues = [ 0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1 ];
-  arrayCount = 100;
-  enobBits = nan( arrayCount, numel( mismatchStdValues ) );
+  p = createSimulationConfiguration( "binary", 0, "fft" );
+  inputVoltageSamples = generateSineSamples( p );
 
-  for iLevel = 1 : numel( mismatchStdValues )
-    p = createSimulationConfiguration( "binary", mismatchStdValues( iLevel ) );
-    inputVoltageSamples = generateSineSamples( p );
-    for iArray = 1 : arrayCount
+  %% Random capacitor mismatch
+  enobBits = nan( p.arraysPerMismatchLevel, numel( p.mismatchStdValues ) );
+
+  for iLevel = 1 : numel( p.mismatchStdValues )
+    p.mismatchStd = p.mismatchStdValues( iLevel );
+    for iArray = 1 : p.arraysPerMismatchLevel
       capacitorArray = synthesizeCDAC( p );
       enobBits( iArray, iLevel ) = evaluateEnob( capacitorArray, p, inputVoltageSamples );
     end
@@ -15,14 +15,12 @@ function plotEnobVsMismatch()
   medianEnobBits = median( enobBits, 1 );
 
   %% Worst-case MSB weight
-  mismatchValues = 0.0001 : 0.0001 : 0.1;
-  p = createSimulationConfiguration( "binary", 0 );
+  p.mismatchStd = 0;
   nominalArray = synthesizeCDAC( p );
-  inputVoltageSamples = generateSineSamples( p );
-  msbHighEnobBits = nan( size( mismatchValues ) );
+  msbHighEnobBits = nan( size( p.worstCaseMismatchValues ) );
 
-  for iLevel = 1 : numel( mismatchValues )
-    mismatch = mismatchValues( iLevel );
+  for iLevel = 1 : numel( p.worstCaseMismatchValues )
+    mismatch = p.worstCaseMismatchValues( iLevel );
     capacitorArray.capacitanceFemtofarads = nominalArray.capacitanceFemtofarads * ( 1 - mismatch );
     capacitorArray.capacitanceFemtofarads( 1 ) = nominalArray.capacitanceFemtofarads( 1 ) * ( 1 + mismatch );
     capacitorArray.totalCapacitanceFemtofarads = sum( capacitorArray.capacitanceFemtofarads );
@@ -31,12 +29,11 @@ function plotEnobVsMismatch()
 
   %% Plot both ENOB curves
   figure( 'Color', 'w', 'Position', [ 100, 100, 1000, 620 ] );
-  semilogx( mismatchStdValues, medianEnobBits, 'b-', mismatchValues, msbHighEnobBits, 'k--', 'LineWidth', 2.5 );
+  semilogx( p.mismatchStdValues, medianEnobBits, 'b-', p.worstCaseMismatchValues, msbHighEnobBits, 'k--', 'LineWidth', p.lineWidthPoints );
   xlabel( 'Relative unit-capacitor mismatch' );
   ylabel( 'ENOB (bits)' );
-  xlim( [ mismatchValues( 1 ), mismatchValues( end ) ] );
-  xticks( [ 0.0001, 0.001, 0.01, 0.1 ] );
-  xticklabels( { '0.0001', '0.001', '0.01', '0.1' } );
+  xlim tight;
+  xtickformat( '%g' );
   set( gca, 'FontSize', 12 );
   grid on;
   legend( 'Random mismatch (median, \sigma(C)/C)', 'MSB high, others low (|\Delta C|/C)', 'Location', 'southwest' );
@@ -48,6 +45,6 @@ function enobBits = evaluateEnob( capacitorArray, p, inputVoltageSamples )
     binaryCodes( iSample, : ) = cbwSarADC( capacitorArray, p, inputVoltageSamples( iSample ) );
   end
   outputVolts = idealDAC( binaryCodes, p );
-  spectrum = processAdcData( outputVolts, p );
+  spectrum = processAdcDataFFT( outputVolts, p );
   enobBits = spectrum.enobBits;
 end

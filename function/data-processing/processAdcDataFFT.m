@@ -1,4 +1,4 @@
-function spectrum = processAdcData( outputVolts, p )
+function spectrum = processAdcDataFFT( outputVolts, p )
   %% Apply the periodic Hann window
   windowWeights = ds_hann( p.sampleCount );
   windowWeights = windowWeights.';

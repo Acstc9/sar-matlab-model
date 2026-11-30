@@ -2,12 +2,12 @@ function plotFrequencySpectrum( spectrum, p )
   frequencyKilohertz = ( 2 : p.sampleCount / 2 )' * p.sampleRateHz / p.sampleCount / 1e3;
 
   figure( 'Color', 'w', 'Position', [100, 100, 1000, 600] );
-  plot( frequencyKilohertz, spectrum.binMagnitudeDbfs, 'b-', 'LineWidth', 2.5 );
+  plot( frequencyKilohertz, spectrum.binMagnitudeDbfs, 'b-', 'LineWidth', p.lineWidthPoints );
   xlabel( 'Frequency (kHz)' );
   ylabel( 'Magnitude (dBFS)' );
   title( 'ADC Frequency Spectrum' );
   xlim( [0, p.sampleRateHz / 2] / 1e3 );
-  ylim( [-120, 5] );
+  ylim( p.spectrumMagnitudeLimitsDbfs );
   grid on;
 
   performanceLines = {
