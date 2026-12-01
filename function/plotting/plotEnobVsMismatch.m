@@ -1,5 +1,8 @@
-function plotEnobVsMismatch()
-  p = createSimulationConfiguration( "binary", 0, "fft" );
+function plotEnobVsMismatch( cdacType )
+  arguments
+    cdacType = "binary"
+  end
+  p = createSimulationConfiguration( cdacType, 0, "fft" );
   inputVoltageSamples = generateSineSamples( p );
 
   %% Random capacitor mismatch
@@ -14,16 +17,26 @@ function plotEnobVsMismatch()
   end
   medianEnobBits = median( enobBits, 1 );
 
-  %% Worst-case MSB weight
+  %% MSB high, all other capacitors low
   p.mismatchStd = 0;
   nominalArray = synthesizeCDAC( p );
   msbHighEnobBits = nan( size( p.worstCaseMismatchValues ) );
 
   for iLevel = 1 : numel( p.worstCaseMismatchValues )
     mismatch = p.worstCaseMismatchValues( iLevel );
-    capacitorArray.capacitanceFemtofarads = nominalArray.capacitanceFemtofarads * ( 1 - mismatch );
-    capacitorArray.capacitanceFemtofarads( 1 ) = nominalArray.capacitanceFemtofarads( 1 ) * ( 1 + mismatch );
-    capacitorArray.totalCapacitanceFemtofarads = sum( capacitorArray.capacitanceFemtofarads );
+    switch p.cdacType
+      case "binary"
+        capacitorArray.capacitanceFemtofarads = nominalArray.capacitanceFemtofarads * ( 1 - mismatch );
+        capacitorArray.capacitanceFemtofarads( 1 ) = nominalArray.capacitanceFemtofarads( 1 ) * ( 1 + mismatch );
+        capacitorArray.totalCapacitanceFemtofarads = sum( capacitorArray.capacitanceFemtofarads );
+      case "bridge"
+        capacitorArray.msbCapacitanceFemtofarads = nominalArray.msbCapacitanceFemtofarads * ( 1 - mismatch );
+        capacitorArray.msbCapacitanceFemtofarads( 1 ) = nominalArray.msbCapacitanceFemtofarads( 1 ) * ( 1 + mismatch );
+        capacitorArray.lsbCapacitanceFemtofarads = nominalArray.lsbCapacitanceFemtofarads * ( 1 - mismatch );
+        capacitorArray.bridgeCapacitanceFemtofarads = nominalArray.bridgeCapacitanceFemtofarads * ( 1 - mismatch );
+        capacitorArray.msbTotalCapacitanceFemtofarads = sum( capacitorArray.msbCapacitanceFemtofarads );
+        capacitorArray.lsbTotalCapacitanceFemtofarads = sum( capacitorArray.lsbCapacitanceFemtofarads );
+    end
     msbHighEnobBits( iLevel ) = evaluateEnob( capacitorArray, p, inputVoltageSamples );
   end
 
