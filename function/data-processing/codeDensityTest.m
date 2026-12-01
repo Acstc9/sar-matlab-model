@@ -4,9 +4,13 @@ function [dnlLsb, inlLsb] = codeDensityTest( binaryCodes, p )
   codeCount = 2 ^ p.resolutionBits;
   codeCounts = accumarray( decimalCodes + 1, 1, [ codeCount, 1 ] );
 
-  %% Find the transition voltages from the cumulative sine histogram
+  %% Find the transition voltages from the cumulative histogram
   fractionBelowTransition = cumsum( codeCounts( 1 : end - 1 ) ) / numel( decimalCodes );
-  transitionVolts = p.vCM - ( p.vRef / 2 ) * cos( pi * fractionBelowTransition );
+  if p.testType == "ramp"
+    transitionVolts = p.vRef * fractionBelowTransition;
+  else
+    transitionVolts = p.vCM - ( p.vRef / 2 ) * cos( pi * fractionBelowTransition );
+  end
 
   %% Measure the widths of interior codes 1 through codeCount - 2
   nominalLsbVolts = p.vRef / codeCount;

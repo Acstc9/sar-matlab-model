@@ -1,9 +1,10 @@
-function p = createSimulationConfiguration( cdacType, mismatchStd, testType )
+function p = createSimulationConfiguration( cdacType, mismatchStd, testType, rampStepLsb )
   %% User settings
   arguments
     cdacType = "bridge"
     mismatchStd = 0.01
     testType = "static"
+    rampStepLsb = 0.01
   end
   p.cdacType = cdacType;
   p.mismatchStd = mismatchStd;
@@ -43,6 +44,13 @@ function p = createSimulationConfiguration( cdacType, mismatchStd, testType )
 
     case "transition"
       p.transitionToleranceLsb = 0.01;
+
+    case "ramp"
+      p.rampStepLsb = rampStepLsb;
+      p.sampleCount = ceil( 2 ^ p.resolutionBits / p.rampStepLsb );
+
+    case "compare"
+      p.rampStepLsb = rampStepLsb;
   end
 
   % ENOB versus mismatch sweep
