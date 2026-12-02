@@ -1,0 +1,18 @@
+function p = createADCParameters( cdacType )
+  arguments
+    cdacType = "bridge"
+  end
+  %% Shared ADC and mismatch settings
+  p.cdacType = string( cdacType );
+  p.msbBitCount = 6;
+  p.lsbBitCount = 6;
+  p.resolutionBits = p.msbBitCount + p.lsbBitCount;
+  p.vRef = 1;
+  p.vCM = p.vRef / 2;
+  p.comparatorReferenceShiftVolts = ( p.vRef / 2 ^ p.resolutionBits ) / 2;
+  p.unitCapacitanceFemtofarads = 10;
+  p.sampleRateHz = 1e6;
+  p.mismatchLevels = [ 0, 0.002, 0.005, 0.01, 0.02 ];
+  p.mismatchStd = 0.01; % A single CDAC draw
+  p.lineWidthPoints = 2.5;
+end

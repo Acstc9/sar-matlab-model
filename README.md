@@ -1,20 +1,23 @@
 # SAR ADC MATLAB Model
 
-Simulate a 12-bit SAR ADC with a binary or bridge capacitor DAC.
+Simulate a 12-bit SAR ADC with a binary-weighted or bridge CDAC. Add `testbench`, `sim-config`, `models` and `function` with their subfolders to the MATLAB path.
 
-[Static linearity and ENOB table](figures/static-linearity-enob-comparison.png) · [Block diagram (.drawio)](figures/blockDiagram.drawio)
+| Test | Click Run | Configuration |
+|---|---|---|
+| FFT spectrum | [simFFT.m](testbench/simFFT.m) | [configFFT.m](sim-config/configFFT.m) |
+| Ramp histogram | [simRampHistogram.m](testbench/simRampHistogram.m) | [configRampHistogram.m](sim-config/configRampHistogram.m) |
+| Sine code density | [simADC.m](testbench/simADC.m) | [configSineHistogram.m](sim-config/configSineHistogram.m) |
+| DC bisection (halve the voltage interval around each transition) | [simCodeTransition.m](testbench/simCodeTransition.m) | [configCodeTransition.m](sim-config/configCodeTransition.m) |
 
-[Binary CDAC figures](figures/binary) · [Bridge CDAC figures (6+6)](figures/bridge)
+[Shared ADC settings](sim-config/private/createADCParameters.m) select the CDAC (default 6+6 bridge) and unit-capacitor mismatch levels (0%, 0.2%, 0.5%, 1%, 2%). Each level draws a fresh array and holds it fixed throughout the record. FFT opens one spectrum per level and a single-column overview with one row per level and common frequency and magnitude scales. Each static test opens one figure with INL above DNL for every level. Workspace columns follow the configured levels. The last sampled record remains available.
 
-Add `sim-config`, `models`, `function` and `testbench` (including subfolders) to the MATLAB path.
+| CDAC | Five-level FFT spectrum | ENOB vs. mismatch | Three-method INL and DNL |
+|---|---|---|---|
+| Binary-weighted | [Spectrum](figures/binary/adc-frequency-spectrum.png) | [Sweep](figures/binary/enob-vs-mismatch.png) | [Comparison](figures/binary/inl-dnl-comparison.png) |
+| Bridge (6+6) | [Spectrum](figures/bridge/adc-frequency-spectrum.png) | [Sweep](figures/bridge/enob-vs-mismatch.png) | [Comparison](figures/bridge/inl-dnl-comparison.png) |
 
-Edit the **User settings** section of [createSimulationConfiguration.m](sim-config/createSimulationConfiguration.m), then run [simADC.m](testbench/simADC.m).
+[Static linearity and ENOB table](figures/static-linearity-enob-comparison.png) · [Editable block diagram](figures/blockDiagram.drawio)
 
-- The default, `testType = "static"`, runs the sine code-density test and plots endpoint-fit INL above DNL. The 12-bit test uses 4,268,881 samples. With 1% unit-capacitor mismatch, one bridge run gave peak absolute DNL of 1.81 LSB and INL of 3.83 LSB. Using the same random seed at 5% gave 8.99 and 19.09 LSB, respectively. With zero mismatch both were below 0.002 LSB.
-- Set `testType = "ramp"` for a linear-ramp histogram. `rampStepLsb` sets the maximum spacing in nominal LSBs. At 0.01 LSB the ramp used 409,600 samples and measured peak absolute DNL of 1.81 LSB and INL of 3.84 LSB on the same 1% bridge array.
-- Set `testType = "transition"` to find each code boundary by bisecting the DC input interval to within 0.01 LSB. On the same 1% bridge array, the DC and sine results differed by less than 0.009 LSB at every code.
-- Set `testType = "compare"` to overlay all three methods on the same capacitor array. Columns of `inlLsb` and `dnlLsb` are ramp (reference), sine and DC bisection, in that order.
-- Set `testType = "fft"` for the frequency spectrum, SNDR and ENOB. The spectra use 61 cycles in 1024 samples at 1 MS/s (59.5703125 kHz), with the same 1% arrays as the INL/DNL figures.
-- Run [plotEnobVsMismatch.m](function/plotting/plotEnobVsMismatch.m) for the binary CDAC or call `plotEnobVsMismatch( "bridge" )` for the bridge CDAC. Each blue point is the median of 100 arrays. At 1% the medians were 11.69 bits for binary and 9.59 bits for bridge. The dashed curve raises the MSB capacitance and lowers every other capacitance by the same fraction, including the dummy and, in the bridge array, the bridge capacitor.
+Each table row uses the same array for all four tests. The ENOB estimate is the ADC bit count minus the peak absolute ramp INL in LSB. Across the 15 cases, sine and DC differed from ramp by less than 0.017 LSB at every code for both INL and DNL. Run [plotStaticMethodComparison](function/plotting/plotStaticMethodComparison.m) for the three-method plots or [plotEnobVsMismatch](function/plotting/plotEnobVsMismatch.m) for the ENOB sweep.
 
-Requires Communications Toolbox, Statistics and Machine Learning Toolbox, and Richard Schreier's Delta Sigma Toolbox.
+Requires MATLAB, Communications Toolbox, Statistics and Machine Learning Toolbox, and Richard Schreier's Delta Sigma Toolbox.

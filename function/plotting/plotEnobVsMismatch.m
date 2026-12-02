@@ -53,10 +53,7 @@ function plotEnobVsMismatch( cdacType )
 end
 
 function enobBits = evaluateEnob( capacitorArray, p, inputVoltageSamples )
-  binaryCodes = nan( p.sampleCount, p.resolutionBits );
-  for iSample = 1 : p.sampleCount
-    binaryCodes( iSample, : ) = cbwSarADC( capacitorArray, p, inputVoltageSamples( iSample ) );
-  end
+  binaryCodes = convertADCSamples( capacitorArray, p, inputVoltageSamples );
   outputVolts = idealDAC( binaryCodes, p );
   spectrum = processAdcDataFFT( outputVolts, p );
   enobBits = spectrum.enobBits;
