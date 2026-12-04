@@ -19,8 +19,5 @@ function [dnlLsb, inlLsb] = codeTransitionTest( capacitorArray, p )
     transitionVolts( iCode ) = ( lowVolts + highVolts ) / 2;
   end
 
-  dnlLsb = diff( transitionVolts ) / nominalLsbVolts - 1;
-  endpointLsbVolts = ( transitionVolts( end ) - transitionVolts( 1 ) ) / ( codeCount - 2 );
-  referenceVolts = transitionVolts( 1 ) + ( 0 : codeCount - 2 )' * endpointLsbVolts;
-  inlLsb = ( transitionVolts - referenceVolts ) / endpointLsbVolts;
+  [dnlLsb, inlLsb] = linearityFromTransitions( transitionVolts, p );
 end

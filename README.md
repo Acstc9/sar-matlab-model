@@ -26,4 +26,7 @@ Requires MATLAB, Communications Toolbox, Statistics and Machine Learning Toolbox
 | [ENOB vs. mismatch](function/plotting/plotEnobVsMismatch.m) | [Plot](figures/binary/enob-vs-mismatch.png) | [Plot](figures/bridge/enob-vs-mismatch.png) |
 | [Monte Carlo ENOB](function/plotting/plotEnobDistribution.m) | [Histogram](figures/binary/enob-distribution.png) | [Histogram](figures/bridge/enob-distribution.png) |
 
-The Monte Carlo plots include 1,000 arrays per mismatch level. Only capacitor mismatch varies between trials.
+Run [plotStaticMonteCarlo](function/plotting/plotStaticMonteCarlo.m) to [compare binary (CBW) and bridge CDACs](figures/static-monte-carlo.png). Orange boxes show the middle 50% of CBW standard deviations across groups of 50 arrays. Whiskers span the 5th to 95th percentiles.
+
+Both Monte Carlo studies use 1,000 arrays per condition. Only capacitor mismatch varies.
+For the linear CDAC model, direct transition calculations agreed with DC bisection to within 0.000001 LSB in the tested INL and DNL cases.

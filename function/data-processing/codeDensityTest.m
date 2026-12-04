@@ -12,12 +12,5 @@ function [dnlLsb, inlLsb] = codeDensityTest( binaryCodes, p )
     transitionVolts = p.vCM - ( p.vRef / 2 ) * cos( pi * fractionBelowTransition );
   end
 
-  %% Measure the widths of interior codes 1 through codeCount - 2
-  nominalLsbVolts = p.vRef / codeCount;
-  dnlLsb = diff( transitionVolts ) / nominalLsbVolts - 1;
-
-  %% Measure INL from the line through the first and last transitions
-  endpointLsbVolts = ( transitionVolts( end ) - transitionVolts( 1 ) ) / ( codeCount - 2 );
-  referenceVolts = transitionVolts( 1 ) + ( 0 : codeCount - 2 )' * endpointLsbVolts;
-  inlLsb = ( transitionVolts - referenceVolts ) / endpointLsbVolts;
+  [dnlLsb, inlLsb] = linearityFromTransitions( transitionVolts, p );
 end
