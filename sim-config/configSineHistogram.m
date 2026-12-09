@@ -7,6 +7,10 @@ function p = configSineHistogram( p )
   p.dnlConfidenceLevel = 0.99;
   p.staticToneFractionOfNyquist = 0.5;
 
+  % Static Monte Carlo
+  p.staticMonteCarloRuns = 1000;
+  p.arraysPerGroup = 50;
+
   % Set the record length and select a coprime cycle count.
   normalCutoff = norminv( ( 1 + p.dnlConfidenceLevel ) / 2 );
   minimumSampleCount = pi * 2 ^ ( p.resolutionBits - 1 ) * ( normalCutoff / p.dnlToleranceLsb ) ^ 2;

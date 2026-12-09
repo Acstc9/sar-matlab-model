@@ -9,7 +9,7 @@ for cdacType = [ "binary", "bridge" ]
   %% Monte Carlo
   for iLevel = 1 : levelCount
     p.mismatchStd = p.monteCarloMismatchLevels( iLevel );
-    for iRun = 1 : p.monteCarloRuns
+    parfor iRun = 1 : p.monteCarloRuns
       capacitorArray = synthesizeCDAC( p );
       binaryCodes = convertADCSamples( capacitorArray, p, inputVoltageSamples );
       outputVolts = idealDAC( binaryCodes, p );

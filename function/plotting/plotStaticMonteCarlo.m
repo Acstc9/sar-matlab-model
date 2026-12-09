@@ -1,17 +1,17 @@
 function results = plotStaticMonteCarlo( p )
   arguments
-    p = configCodeTransition()
+    p = configSineHistogram()
   end
   codeCount = 2 ^ p.resolutionBits;
-  codeBits = de2bi( 1 : codeCount - 1, p.resolutionBits, 'left-msb' );
+  inputVoltageSamples = generateSineSamples( p );
   for cdacType = [ "binary", "bridge" ]
     p.cdacType = cdacType;
     dnlLsb = nan( codeCount - 2, p.staticMonteCarloRuns );
     inlLsb = nan( codeCount - 1, p.staticMonteCarloRuns );
-    for iRun = 1 : p.staticMonteCarloRuns
+    parfor iRun = 1 : p.staticMonteCarloRuns
       capacitorArray = synthesizeCDAC( p );
-      transitionVolts = cdacTransitions( capacitorArray, p, codeBits );
-      [dnlLsb( :, iRun ), inlLsb( :, iRun )] = linearityFromTransitions( transitionVolts, p );
+      binaryCodes = convertADCSamples( capacitorArray, p, inputVoltageSamples );
+      [dnlLsb( :, iRun ), inlLsb( :, iRun )] = codeDensityTest( binaryCodes, p );
     end
     results.( cdacType ).dnlLsb = dnlLsb;
     results.( cdacType ).inlLsb = inlLsb;
@@ -61,7 +61,7 @@ function drawDeviation( binary, bridge, selectedCodes, metric, p )
   ylim( [ 0, 1.4 * peak ] );
   legend( [ cbw, bridgeLine ], { 'CBW', 'Bridge' }, 'Location', 'northeast', 'FontWeight', 'bold' );
   info = {
-    sprintf( 'N = %d', p.staticMonteCarloRuns )
+    sprintf( 'N = %d  |  Sine code density', p.staticMonteCarloRuns )
     sprintf( 'mismatch = %.2f %%', 100 * p.mismatchStd )
     'comparator input referred noise = 0 uV'
     sprintf( 'CBW \\sigma_{%s} max = %.2f LSB', metric, max( binarySd ) )

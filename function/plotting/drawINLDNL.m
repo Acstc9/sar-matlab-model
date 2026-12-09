@@ -53,10 +53,11 @@ end
 function drawMetric( ax, values, limits, metric, methods, p )
   styles = [ "b-", "r--", "k:" ];
   lineWidths = p.lineWidthPoints * [ 1, 0.7, 0.5 ];
+  maxAbs = max( abs( values ) );
   hold( ax, 'on' );
   for iMethod = 1 : numel( methods )
     curve = values( :, iMethod );
-    label = sprintf( '%s   %.3f', methods( iMethod ), max( abs( curve ) ) );
+    label = sprintf( '%s   %.3f', methods( iMethod ), maxAbs( iMethod ) );
     plot( ax, 1 : numel( curve ), curve, styles( iMethod ), 'LineWidth', lineWidths( iMethod ), 'DisplayName', label );
   end
   ylabel( ax, metric + " (LSB)" );
@@ -64,7 +65,7 @@ function drawMetric( ax, values, limits, metric, methods, p )
   ylim( ax, limits );
   grid( ax, 'on' );
   if isscalar( methods )
-    label = sprintf( 'Max ABS(%s) = %.3f LSB', metric, max( abs( values ) ) );
+    label = sprintf( 'Max ABS(%s) = %.3f LSB', metric, maxAbs );
     text( ax, 0.985, 0.95, label, 'Units', 'normalized', 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top' );
   else
     key = legend( ax, 'Location', 'northeast', 'NumColumns', 1, 'FontSize', 9 );
