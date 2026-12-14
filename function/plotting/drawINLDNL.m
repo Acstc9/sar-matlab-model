@@ -6,8 +6,11 @@ function drawINLDNL( dnlLsb, inlLsb, p )
       methods = "Sine code density";
     case "transition"
       methods = "DC transition (bisection)";
+    case "selective"
+      methods = "Selective code measurement";
     case "compare"
-      methods = [ "Ramp histogram", "Sine code density", "DC transition (bisection)" ];
+      methods = [ "Ramp histogram", "Sine code density", "DC transition (bisection)", "Selective codes" ];
+      methods = methods( 1 : size( inlLsb, 2 ) );
   end
 
   % Rows are codes, columns are methods, and pages are mismatch levels.
@@ -25,9 +28,13 @@ function drawINLDNL( dnlLsb, inlLsb, p )
   layout = tiledlayout( fig, 2 * levelCount, 1, 'TileSpacing', 'compact', 'Padding', 'compact' );
   title( layout, cdacLabel( p ) + "  |  " + strjoin( methods, ' / ' ) );
   xlabel( layout, 'Code' );
-  topMargin = 0.33;
-  if numel( methods ) > 1 && levelCount > 1
-    topMargin = 1.25;
+  legendRows = 1 + numel( methods );
+  if isscalar( methods )
+    topMargin = 0.33;
+  elseif levelCount == 1
+    topMargin = 0.12 * legendRows;
+  else
+    topMargin = 0.30 * legendRows;
   end
   inlLimits = metricLimits( inlLsb, topMargin );
   dnlLimits = metricLimits( dnlLsb, topMargin );
@@ -51,8 +58,8 @@ function limits = metricLimits( values, topMargin )
 end
 
 function drawMetric( ax, values, limits, metric, methods, p )
-  styles = [ "b-", "r--", "k:" ];
-  lineWidths = p.lineWidthPoints * [ 1, 0.7, 0.5 ];
+  styles = [ "b-", "r--", "k:", "m-." ];
+  lineWidths = p.lineWidthPoints * [ 1, 0.7, 0.5, 0.6 ];
   maxAbs = max( abs( values ) );
   hold( ax, 'on' );
   for iMethod = 1 : numel( methods )
@@ -61,7 +68,7 @@ function drawMetric( ax, values, limits, metric, methods, p )
     plot( ax, 1 : numel( curve ), curve, styles( iMethod ), 'LineWidth', lineWidths( iMethod ), 'DisplayName', label );
   end
   ylabel( ax, metric + " (LSB)" );
-  xlim( ax, [0, 2 ^ p.resolutionBits - 1] );
+  xlim( ax, [ 0, p.codeCount - 1 ] );
   ylim( ax, limits );
   grid( ax, 'on' );
   if isscalar( methods )

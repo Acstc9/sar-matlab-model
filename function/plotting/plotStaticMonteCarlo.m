@@ -1,52 +1,28 @@
-function results = plotStaticMonteCarlo( p )
-  arguments
-    p = configSineHistogram()
-  end
-  codeCount = 2 ^ p.resolutionBits;
-  inputVoltageSamples = generateSineSamples( p );
-  for cdacType = [ "binary", "bridge" ]
-    p.cdacType = cdacType;
-    dnlLsb = nan( codeCount - 2, p.staticMonteCarloRuns );
-    inlLsb = nan( codeCount - 1, p.staticMonteCarloRuns );
-    parfor iRun = 1 : p.staticMonteCarloRuns
-      capacitorArray = synthesizeCDAC( p );
-      binaryCodes = convertADCSamples( capacitorArray, p, inputVoltageSamples );
-      [dnlLsb( :, iRun ), inlLsb( :, iRun )] = codeDensityTest( binaryCodes, p );
-    end
-    results.( cdacType ).dnlLsb = dnlLsb;
-    results.( cdacType ).inlLsb = inlLsb;
-  end
-
+function plotStaticMonteCarlo( inl, dnl, p )
   figure( 'Color', 'w', 'Position', [ 80, 50, 1100, 960 ] );
   tiledlayout( 2, 1, 'TileSpacing', 'compact' );
-  stride = max( 2, codeCount / 16 );
-  selectedCodes = stride : stride : codeCount - stride;
-  drawDeviation( results.binary.inlLsb, results.bridge.inlLsb, selectedCodes, 'INL', p );
-  drawDeviation( results.binary.dnlLsb, results.bridge.dnlLsb, selectedCodes - 1, 'DNL', p );
+  drawDeviation( inl, 'INL', p );
+  drawDeviation( dnl, 'DNL', p );
 end
 
-function drawDeviation( binary, bridge, selectedCodes, metric, p )
-  binarySd = std( binary, 0, 2 );
-  bridgeSd = std( bridge, 0, 2 );
+function drawDeviation( deviation, metric, p )
   nexttile;
   hold on;
-  cbw = plot( binarySd, 'b-', 'LineWidth', p.lineWidthPoints );
-  bridgeLine = plot( bridgeSd, 'r--', 'LineWidth', p.lineWidthPoints );
+  cbw = plot( deviation.binarySd, 'b-', 'LineWidth', p.lineWidthPoints );
+  bridgeLine = plot( deviation.bridgeSd, 'r--', 'LineWidth', p.lineWidthPoints );
 
   % Follow the highest binary peaks seen from either end of the code range.
-  leftPeaks = binarySd == cummax( binarySd );
-  rightPeaks = binarySd == cummax( binarySd, 1, 'reverse' );
+  leftPeaks = deviation.binarySd == cummax( deviation.binarySd );
+  rightPeaks = deviation.binarySd == cummax( deviation.binarySd, 1, 'reverse' );
   peaks = find( leftPeaks | rightPeaks );
-  codes = 1 : numel( binarySd );
-  envelope = pchip( peaks, binarySd( peaks ), codes );
-  plot( codes, max( envelope, binarySd.' ), 'Color', [ 0.55, 0.15, 0.12 ], 'LineWidth', 1.2 );
+  codes = 1 : numel( deviation.binarySd );
+  envelope = pchip( peaks, deviation.binarySd( peaks ), codes );
+  plot( codes, max( envelope, deviation.binarySd.' ), 'Color', [ 0.55, 0.15, 0.12 ], 'LineWidth', 1.2 );
 
-  % Each group gives a separate estimate of the binary SD at each selected code.
-  group = ceil( ( 1 : p.staticMonteCarloRuns )' / p.arraysPerGroup );
-  groupSd = splitapply( @( x ) std( x, 0, 1 ), binary( selectedCodes, : ).', group );
-  limits = prctile( groupSd, [ 5, 25, 75, 95 ], 1 );
+  limits = deviation.limits;
+  selectedCodes = deviation.selectedCodes;
   orange = [ 0.95, 0.49, 0.08 ];
-  halfWidth = 2 ^ p.resolutionBits / 128;
+  halfWidth = p.codeCount / 128;
   lowerWhisker = limits( 2, : ) - limits( 1, : );
   upperWhisker = limits( 4, : ) - limits( 2, : );
   errorbar( selectedCodes, limits( 2, : ), lowerWhisker, upperWhisker, 'LineStyle', 'none', 'Color', orange, 'LineWidth', 1.4 );
@@ -56,16 +32,16 @@ function drawDeviation( binary, bridge, selectedCodes, metric, p )
   title( [ 'Standard Deviation of ', metric, ' Comparison' ] );
   xlabel( 'Code' );
   ylabel( [ '\sigma_{', metric, '} (LSB)' ] );
-  xlim( [ 0, 2 ^ p.resolutionBits - 1 ] );
-  peak = max( [ binarySd; bridgeSd; limits( 4, : ).'; 0.01 ] );
+  xlim( [ 0, p.codeCount - 1 ] );
+  peak = max( [ deviation.binarySd; deviation.bridgeSd; limits( 4, : ).'; 0.01 ] );
   ylim( [ 0, 1.4 * peak ] );
   legend( [ cbw, bridgeLine ], { 'CBW', 'Bridge' }, 'Location', 'northeast', 'FontWeight', 'bold' );
   info = {
     sprintf( 'N = %d  |  Sine code density', p.staticMonteCarloRuns )
     sprintf( 'mismatch = %.2f %%', 100 * p.mismatchStd )
     'comparator input referred noise = 0 uV'
-    sprintf( 'CBW \\sigma_{%s} max = %.2f LSB', metric, max( binarySd ) )
-    sprintf( 'Bridge \\sigma_{%s} max = %.2f LSB', metric, max( bridgeSd ) )
+    sprintf( 'CBW \\sigma_{%s} max = %.2f LSB', metric, max( deviation.binarySd ) )
+    sprintf( 'Bridge \\sigma_{%s} max = %.2f LSB', metric, max( deviation.bridgeSd ) )
   };
   text( 0.01, 0.98, info, 'Units', 'normalized', 'VerticalAlignment', 'top', 'FontWeight', 'bold' );
   box on;

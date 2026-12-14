@@ -1,25 +1,5 @@
-p = configFFT();
-inputVoltageSamples = generateSineSamples( p );
-levelCount = numel( p.monteCarloMismatchLevels );
-
-for cdacType = [ "binary", "bridge" ]
-  p.cdacType = cdacType;
-  enobBits = nan( p.monteCarloRuns, levelCount );
-
-  %% Monte Carlo
-  for iLevel = 1 : levelCount
-    p.mismatchStd = p.monteCarloMismatchLevels( iLevel );
-    parfor iRun = 1 : p.monteCarloRuns
-      capacitorArray = synthesizeCDAC( p );
-      binaryCodes = convertADCSamples( capacitorArray, p, inputVoltageSamples );
-      outputVolts = idealDAC( binaryCodes, p );
-      spectrum = processAdcDataFFT( outputVolts, p );
-      enobBits( iRun, iLevel ) = spectrum.enobBits;
-    end
-  end
-  enobDistribution.( cdacType ) = enobBits;
-
-  %% ENOB histograms
+function plotEnobDistribution( enobBits, meanEnobBits, sdEnobBits, p )
+  levelCount = numel( p.monteCarloMismatchLevels );
   firstBin = floor( min( enobBits( : ) ) / p.enobBinWidth ) - 1;
   lastBin = ceil( max( enobBits( : ) ) / p.enobBinWidth ) + 1;
   binEdges = ( firstBin : lastBin ) * p.enobBinWidth;
@@ -41,7 +21,7 @@ for cdacType = [ "binary", "bridge" ]
     hold off;
     xlim( [ binEdges( 1 ), binEdges( end ) ] );
     ylim( [ 0, 1.1 * max( bars.Values ) ] );
-    title( sprintf( '%.3g%% mismatch  |  Mean %.3f bits  |  SD %.3f bits', 100 * p.monteCarloMismatchLevels( iLevel ), mean( values ), std( values ) ) );
+    title( sprintf( '%.3g%% mismatch  |  Mean %.3f bits  |  SD %.3f bits', 100 * p.monteCarloMismatchLevels( iLevel ), meanEnobBits( iLevel ), sdEnobBits( iLevel ) ) );
     grid on;
   end
 end

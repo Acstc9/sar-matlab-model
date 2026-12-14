@@ -1,0 +1,43 @@
+function [dnlLsb, inlLsb, maxDnlDeviationLsb, maxInlDeviationLsb] = simStaticMethodComparison( p, capacitorArray )
+  arguments
+    p = configStaticMethodComparison()
+    capacitorArray = []
+  end
+  if p.testType ~= "compare"
+    p = configStaticMethodComparison( p );
+  end
+  if ~isempty( capacitorArray )
+    p.mismatchLevels = p.mismatchStd;
+  end
+
+  rampSamples = generateRampSamples( p.ramp );
+  sineSamples = generateSineSamples( p.sine );
+  methodCount = 3;
+  if p.cdacType == "binary"
+    selectiveSamples = generateSelectiveRampSamples( p.selective );
+    methodCount = 4;
+  end
+  dnlLsb = nan( p.codeCount - 2, methodCount, numel( p.mismatchLevels ) );
+  inlLsb = nan( p.codeCount - 1, methodCount, numel( p.mismatchLevels ) );
+
+  for iLevel = 1 : numel( p.mismatchLevels )
+    p.mismatchStd = p.mismatchLevels( iLevel );
+    if isempty( capacitorArray )
+      testedArray = synthesizeCDAC( p );
+    else
+      testedArray = capacitorArray;
+    end
+    binaryCodes = convertADCSamples( testedArray, p.ramp, rampSamples );
+    [dnlLsb( :, 1, iLevel ), inlLsb( :, 1, iLevel )] = codeDensityTest( binaryCodes, p.ramp );
+    binaryCodes = convertADCSamples( testedArray, p.sine, sineSamples );
+    [dnlLsb( :, 2, iLevel ), inlLsb( :, 2, iLevel )] = codeDensityTest( binaryCodes, p.sine );
+    [dnlLsb( :, 3, iLevel ), inlLsb( :, 3, iLevel )] = codeTransitionTest( testedArray, p.dc );
+    if p.cdacType == "binary"
+      binaryCodes = convertADCSamples( testedArray, p.selective, selectiveSamples );
+      [dnlLsb( :, 4, iLevel ), inlLsb( :, 4, iLevel )] = selectiveCodeTest( binaryCodes, p.selective );
+    end
+  end
+  maxDnlDeviationLsb = max( abs( dnlLsb - dnlLsb( :, 1, : ) ), [], 1 );
+  maxInlDeviationLsb = max( abs( inlLsb - inlLsb( :, 1, : ) ), [], 1 );
+  drawINLDNL( dnlLsb, inlLsb, p );
+end
