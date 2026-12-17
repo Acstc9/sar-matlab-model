@@ -31,7 +31,7 @@ Requires MATLAB, Communications Toolbox, Statistics and Machine Learning Toolbox
 | Analysis | Binary | Bridge (6+6) |
 |---|---|---|
 | FFT spectrum | [Plot](figures/binary/adc-frequency-spectrum.png) | [Plot](figures/bridge/adc-frequency-spectrum.png) |
-| INL and DNL | [Four methods](figures/binary/inl-dnl-comparison.png) · [Timing and accuracy at 1% mismatch](figures/binary/static-timing-accuracy.png) | [Three methods](figures/bridge/inl-dnl-comparison.png) |
+| INL and DNL | [Four methods](figures/binary/inl-dnl-comparison.png) | [Three methods](figures/bridge/inl-dnl-comparison.png) |
 | ENOB vs. mismatch | [Plot](figures/binary/enob-vs-mismatch.png) | [Plot](figures/bridge/enob-vs-mismatch.png) |
 | Monte Carlo ENOB | [Histogram](figures/binary/enob-distribution.png) | [Histogram](figures/bridge/enob-distribution.png) |
 
@@ -39,4 +39,6 @@ The [static Monte Carlo plot](figures/static-monte-carlo.png) compares binary (C
 
 Both studies run 1,000 independent arrays per condition with `parfor`. Each array stays fixed throughout its record. The [static test](sim-config/configSineHistogram.m) converts 4,268,881 sine samples per array, then estimates transitions from cumulative code counts. Only capacitor mismatch varies.
 
-MATLAB R2026a reproduced all five 12-bit FFT spectra. At 1% mismatch, all static methods matched the previous 12-bit results code by code on identical arrays. A second check at 6 bits and 1.8 V reproduced both CDACs’ static comparisons across five mismatch levels. The latest static Monte Carlo check used four 6-bit arrays per topology.
+MATLAB R2026a reproduced all five 12-bit FFT spectra. Ramp and sine tests using `histcounts` reproduced DNL and INL exactly on matched records. The latest static Monte Carlo check used four 6-bit arrays per topology.
+
+Selective calibration requires a transition within the ramp. It corrects each interval width before summing. Across five 12-bit mismatch levels, DNL and INL differed from the equivalent transition correction by less than 3e-11 LSB. The calibration edge matched DC bisection within half a ramp step at 4, 8, 12 and 16 bits.

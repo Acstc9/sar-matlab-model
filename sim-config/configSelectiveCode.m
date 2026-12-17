@@ -8,10 +8,9 @@ function p = configSelectiveCode( p )
   p.marginLsb = 3;
   p.calibrationWidthLsb = 2;
 
-  startLsb = round( p.codeCount * 4050 / 4096 );
-  p.calibrationStartLsb = min( startLsb, p.codeCount - p.calibrationWidthLsb );
+  p.calibrationStartLsb = p.codeCount - 2;
 
-  % Code 2 represents even codes because the first code is truncated at ground.
+  % Group codes by the number of trailing ones in their binary representation.
   p.representativeCodes = [ 2, 2 .^ ( 1 : p.resolutionBits - 1 ) - 1 ];
 
   intervalsLsb = p.representativeCodes + ( -p.marginLsb : p.marginLsb )';
