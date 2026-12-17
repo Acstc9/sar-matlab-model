@@ -5,7 +5,7 @@ function p = configSelectiveCode( p )
   p.cdacType = "binary";
   p.testType = "selective";
   p.samplesPerLsb = 256;
-  p.marginLsb = 3;
+  p.marginLsb = 10;
   p.calibrationWidthLsb = 2;
 
   p.calibrationStartLsb = p.codeCount - 2;

@@ -20,7 +20,7 @@ In MATLAB, use **Set Path** to add `testbench`, `sim-config`, `adc-core-models`,
 | ENOB Monte Carlo | [simEnobMonteCarlo](testbench/simEnobMonteCarlo.m) | [ENOB](sim-config/configEnobMonteCarlo.m) |
 | INL and DNL Monte Carlo | [simStaticMonteCarlo](testbench/simStaticMonteCarlo.m) | [Linearity](sim-config/configStaticMonteCarlo.m) |
 
-The static comparison runs ramp, sine and DC on the same array at each mismatch level. Run `simStaticMethodComparison(configSelectiveCode())` to include [selective measurement](https://doi.org/10.1109/TEST.2005.1583979) on binary arrays. It uses 17,664 samples at 12 bits and can lose accuracy with missing codes.
+The static comparison runs ramp, sine and DC on the same array at each mismatch level. Run `simStaticMethodComparison(configSelectiveCode())` to include [selective measurement](https://doi.org/10.1109/TEST.2005.1583979) on binary arrays. With a ±10 LSB margin, the 12-bit test uses 43,520 samples. Missing codes can still affect accuracy.
 
 The ENOB sweep defaults to binary. Run `simEnobVsMismatch(configEnobVsMismatch("bridge"))` for the bridge.
 
