@@ -1,6 +1,8 @@
 function plotEnobVsMismatch( medianEnobBits, msbHighEnobBits, p )
   figure( 'Color', 'w', 'Position', [ 100, 100, 1000, 620 ] );
   semilogx( p.mismatchStdValues, medianEnobBits, 'b-', p.worstCaseMismatchValues, msbHighEnobBits, 'k--', 'LineWidth', p.lineWidthPoints );
+  title( 'ENOB vs. Unit-Capacitor Mismatch' );
+  subtitle( cdacLabel( p ) );
   xlabel( 'Relative unit-capacitor mismatch' );
   ylabel( 'ENOB (bits)' );
   xlim tight;

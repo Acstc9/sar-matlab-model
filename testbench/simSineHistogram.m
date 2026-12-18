@@ -8,6 +8,7 @@ for iLevel = 1 : numel( p.mismatchLevels )
   p.mismatchStd = p.mismatchLevels( iLevel );
   capacitorArray = synthesizeCDAC( p );
   binaryCodes = convertADCSamples( capacitorArray, p, inputVoltageSamples );
-  [dnlLsb( :, iLevel ), inlLsb( :, iLevel )] = codeDensityTest( binaryCodes, p );
+  transitionVolts = transitionsFromHistogram( binaryCodes, p );
+  [dnlLsb( :, iLevel ), inlLsb( :, iLevel )] = linearityFromTransitions( transitionVolts, p );
 end
 drawINLDNL( dnlLsb, inlLsb, p );

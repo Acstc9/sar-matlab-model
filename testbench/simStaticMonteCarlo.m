@@ -3,6 +3,13 @@ function results = simStaticMonteCarlo( p )
     p = configStaticMonteCarlo()
   end
   inputVoltageSamples = generateSineSamples( p );
+  runScheme = @( scheme ) simulateScheme( scheme, p, inputVoltageSamples );
+  [results, inl, dnl] = arrayfun( runScheme, p.switchingScheme );
+  plotStaticMonteCarlo( inl, dnl, p );
+end
+
+function [results, inl, dnl] = simulateScheme( scheme, p, inputVoltageSamples )
+  p.switchingScheme = scheme;
   for cdacType = [ "binary", "bridge" ]
     p.cdacType = cdacType;
     dnlLsb = nan( p.codeCount - 2, p.staticMonteCarloRuns );
@@ -10,7 +17,8 @@ function results = simStaticMonteCarlo( p )
     parfor iRun = 1 : p.staticMonteCarloRuns
       capacitorArray = synthesizeCDAC( p );
       binaryCodes = convertADCSamples( capacitorArray, p, inputVoltageSamples );
-      [dnlLsb( :, iRun ), inlLsb( :, iRun )] = codeDensityTest( binaryCodes, p );
+      transitionVolts = transitionsFromHistogram( binaryCodes, p );
+      [dnlLsb( :, iRun ), inlLsb( :, iRun )] = linearityFromTransitions( transitionVolts, p );
     end
     results.( cdacType ).dnlLsb = dnlLsb;
     results.( cdacType ).inlLsb = inlLsb;
@@ -21,7 +29,6 @@ function results = simStaticMonteCarlo( p )
   group = ceil( ( 1 : p.staticMonteCarloRuns )' / p.arraysPerGroup );
   inl = measureDeviation( results.binary.inlLsb, results.bridge.inlLsb, selectedCodes, group );
   dnl = measureDeviation( results.binary.dnlLsb, results.bridge.dnlLsb, selectedCodes - 1, group );
-  plotStaticMonteCarlo( inl, dnl, p );
 end
 
 function deviation = measureDeviation( binary, bridge, selectedCodes, group )

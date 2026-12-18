@@ -6,6 +6,7 @@ inlLsb = nan( p.codeCount - 1, numel( p.mismatchLevels ) );
 for iLevel = 1 : numel( p.mismatchLevels )
   p.mismatchStd = p.mismatchLevels( iLevel );
   capacitorArray = synthesizeCDAC( p );
-  [dnlLsb( :, iLevel ), inlLsb( :, iLevel )] = codeTransitionTest( capacitorArray, p );
+  transitionVolts = measureDCTransitions( capacitorArray, p );
+  [dnlLsb( :, iLevel ), inlLsb( :, iLevel )] = linearityFromTransitions( transitionVolts, p );
 end
 drawINLDNL( dnlLsb, inlLsb, p );

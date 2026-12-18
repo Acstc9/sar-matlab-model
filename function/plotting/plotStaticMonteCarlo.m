@@ -1,11 +1,26 @@
 function plotStaticMonteCarlo( inl, dnl, p )
-  figure( 'Color', 'w', 'Position', [ 80, 50, 1100, 960 ] );
-  tiledlayout( 2, 1, 'TileSpacing', 'compact' );
-  drawDeviation( inl, 'INL', p );
-  drawDeviation( dnl, 'DNL', p );
+  columns = numel( p.switchingScheme );
+  figure( 'Color', 'w', 'Position', [ 80, 50, 1100 + 500 * ( columns - 1 ), 960 ] );
+  layout = tiledlayout( 2, columns, 'TileSpacing', 'compact' );
+  title( layout, 'Single-Ended SAR ADC  |  Static Monte Carlo' );
+  subtitle( layout, sprintf( '%d arrays per CDAC  |  %.3g%% unit-capacitor mismatch SD  |  Sine code density  |  0 uV comparator noise', p.staticMonteCarloRuns, 100 * p.mismatchStd ) );
+  drawRow( inl, 'INL', p );
+  drawRow( dnl, 'DNL', p );
 end
 
-function drawDeviation( deviation, metric, p )
+function drawRow( deviations, metric, p )
+  peak = 0.01;
+  for data = deviations
+    peak = max( [ peak; data.binarySd; data.bridgeSd; data.limits( 4, : ).' ] );
+  end
+  schemes = p.switchingScheme;
+  for iScheme = 1 : numel( schemes )
+    p.switchingScheme = schemes( iScheme );
+    drawDeviation( deviations( iScheme ), metric, peak, p );
+  end
+end
+
+function drawDeviation( deviation, metric, peak, p )
   nexttile;
   hold on;
   cbw = plot( deviation.binarySd, 'b-', 'LineWidth', p.lineWidthPoints );
@@ -29,17 +44,14 @@ function drawDeviation( deviation, metric, p )
   boxCodes = selectedCodes + halfWidth * [ -1; 1; 1; -1 ];
   patch( boxCodes, limits( [ 2, 2, 3, 3 ], : ), orange, 'EdgeColor', 'none' );
   hold off;
-  title( [ 'Standard Deviation of ', metric, ' Comparison' ] );
+  [ ~, scheme, bridge ] = cdacLabel( p );
+  title( [ scheme, '  |  Standard Deviation of ', metric ] );
   xlabel( 'Code' );
   ylabel( [ '\sigma_{', metric, '} (LSB)' ] );
   xlim( [ 0, p.codeCount - 1 ] );
-  peak = max( [ deviation.binarySd; deviation.bridgeSd; limits( 4, : ).'; 0.01 ] );
-  ylim( [ 0, 1.4 * peak ] );
-  legend( [ cbw, bridgeLine ], { 'CBW', 'Bridge' }, 'Location', 'northeast', 'FontWeight', 'bold' );
+  ylim( [ 0, 1.25 * peak ] );
+  legend( [ cbw, bridgeLine ], { 'CBW', bridge }, 'Location', 'northeast', 'FontWeight', 'bold' );
   info = {
-    sprintf( 'N = %d  |  Sine code density', p.staticMonteCarloRuns )
-    sprintf( 'mismatch = %.2f %%', 100 * p.mismatchStd )
-    'comparator input referred noise = 0 uV'
     sprintf( 'CBW \\sigma_{%s} max = %.2f LSB', metric, max( deviation.binarySd ) )
     sprintf( 'Bridge \\sigma_{%s} max = %.2f LSB', metric, max( deviation.bridgeSd ) )
   };

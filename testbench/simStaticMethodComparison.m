@@ -28,13 +28,20 @@ function [dnlLsb, inlLsb, maxDnlDeviationLsb, maxInlDeviationLsb] = simStaticMet
       testedArray = capacitorArray;
     end
     binaryCodes = convertADCSamples( testedArray, p.ramp, rampSamples );
-    [dnlLsb( :, 1, iLevel ), inlLsb( :, 1, iLevel )] = codeDensityTest( binaryCodes, p.ramp );
+    transitionVolts = transitionsFromHistogram( binaryCodes, p.ramp );
+    [dnlLsb( :, 1, iLevel ), inlLsb( :, 1, iLevel )] = linearityFromTransitions( transitionVolts, p.ramp );
+
     binaryCodes = convertADCSamples( testedArray, p.sine, sineSamples );
-    [dnlLsb( :, 2, iLevel ), inlLsb( :, 2, iLevel )] = codeDensityTest( binaryCodes, p.sine );
-    [dnlLsb( :, 3, iLevel ), inlLsb( :, 3, iLevel )] = codeTransitionTest( testedArray, p.dc );
+    transitionVolts = transitionsFromHistogram( binaryCodes, p.sine );
+    [dnlLsb( :, 2, iLevel ), inlLsb( :, 2, iLevel )] = linearityFromTransitions( transitionVolts, p.sine );
+
+    transitionVolts = measureDCTransitions( testedArray, p.dc );
+    [dnlLsb( :, 3, iLevel ), inlLsb( :, 3, iLevel )] = linearityFromTransitions( transitionVolts, p.dc );
+
     if p.cdacType == "binary"
       binaryCodes = convertADCSamples( testedArray, p.selective, selectiveSamples );
-      [dnlLsb( :, 4, iLevel ), inlLsb( :, 4, iLevel )] = selectiveCodeTest( binaryCodes, p.selective );
+      transitionVolts = transitionsFromSelectiveCodes( binaryCodes, p.selective );
+      [dnlLsb( :, 4, iLevel ), inlLsb( :, 4, iLevel )] = linearityFromTransitions( transitionVolts, p.selective );
     end
   end
   maxDnlDeviationLsb = max( abs( dnlLsb - dnlLsb( :, 1, : ) ), [], 1 );

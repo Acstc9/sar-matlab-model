@@ -1,4 +1,4 @@
-function [dnlLsb, inlLsb] = codeTransitionTest( capacitorArray, p )
+function transitionVolts = measureDCTransitions( capacitorArray, p )
   toleranceVolts = p.transitionToleranceLsb * p.nominalLsbVolts;
   transitionVolts = nan( p.codeCount - 1, 1 );
 
@@ -7,7 +7,7 @@ function [dnlLsb, inlLsb] = codeTransitionTest( capacitorArray, p )
     highVolts = p.vRef;
     while highVolts - lowVolts > toleranceVolts
       trialVolts = ( lowVolts + highVolts ) / 2;
-      bits = cbwSarADC( capacitorArray, p, trialVolts );
+      bits = singleEndedSarADC( capacitorArray, p, trialVolts );
       if bi2de( bits, 'left-msb' ) >= iCode
         highVolts = trialVolts;
       else
@@ -16,6 +16,4 @@ function [dnlLsb, inlLsb] = codeTransitionTest( capacitorArray, p )
     end
     transitionVolts( iCode ) = ( lowVolts + highVolts ) / 2;
   end
-
-  [dnlLsb, inlLsb] = linearityFromTransitions( transitionVolts, p );
 end

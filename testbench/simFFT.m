@@ -1,12 +1,20 @@
 p = configFFT();
-clear dnlLsb inlLsb
+clear dnlLsb inlLsb switchingEnergyFemtojoules meanSwitchingEnergyFemtojoules
 [inputVoltageSamples, stimulus] = generateSineSamples( p );
 spectra = cell( 1, numel( p.mismatchLevels ) );
+if p.measureSwitchingEnergy
+  meanSwitchingEnergyFemtojoules = nan( size( p.mismatchLevels ) );
+end
 
 for iLevel = 1 : numel( p.mismatchLevels )
   p.mismatchStd = p.mismatchLevels( iLevel );
   capacitorArray = synthesizeCDAC( p );
-  binaryCodes = convertADCSamples( capacitorArray, p, inputVoltageSamples );
+  if p.measureSwitchingEnergy
+    [binaryCodes, switchingEnergyFemtojoules] = convertADCSamples( capacitorArray, p, inputVoltageSamples );
+    meanSwitchingEnergyFemtojoules( iLevel ) = mean( switchingEnergyFemtojoules );
+  else
+    binaryCodes = convertADCSamples( capacitorArray, p, inputVoltageSamples );
+  end
   outputVolts = idealDAC( binaryCodes, p );
   spectrum = processAdcDataFFT( outputVolts, p );
   spectra{ iLevel } = spectrum;

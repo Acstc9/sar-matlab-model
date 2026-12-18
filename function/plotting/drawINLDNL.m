@@ -26,7 +26,8 @@ function drawINLDNL( dnlLsb, inlLsb, p )
   figureHeight = max( 700, 420 * levelCount );
   fig = figure( 'Color', 'w', 'Position', [40, 40, 1050, figureHeight] );
   layout = tiledlayout( fig, 2 * levelCount, 1, 'TileSpacing', 'compact', 'Padding', 'compact' );
-  title( layout, cdacLabel( p ) + "  |  " + strjoin( methods, ' / ' ) );
+  title( layout, cdacLabel( p ) );
+  subtitle( layout, strjoin( methods, ' / ' ) );
   xlabel( layout, 'Code' );
   legendRows = 1 + numel( methods );
   if isscalar( methods )

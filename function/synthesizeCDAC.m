@@ -1,15 +1,21 @@
 function capacitorArray = synthesizeCDAC( p )
+  switchedBitCount = p.resolutionBits;
+  if p.switchingScheme == "imcs"
+    switchedBitCount = p.resolutionBits - 1;
+  end
+
   switch p.cdacType
     case "binary"
       %% Binary-weighted branches followed by one unit dummy
-      bitExponents = [ ( p.resolutionBits - 1 ) : -1 : 0, 0 ];
+      bitExponents = [ ( switchedBitCount - 1 ) : -1 : 0, 0 ];
       capacitorWeights = 2 .^ bitExponents;
       capacitorWeights = normrnd( capacitorWeights, p.mismatchStd .* sqrt( capacitorWeights ) );
       capacitorArray.capacitanceFemtofarads = p.unitCapacitanceFemtofarads * capacitorWeights;
       capacitorArray.totalCapacitanceFemtofarads = sum( capacitorArray.capacitanceFemtofarads );
     case "bridge"
       %% MSB array
-      msbExponents = ( p.msbBitCount - 1 ) : -1 : 0;
+      msbBitCount = switchedBitCount - p.lsbBitCount;
+      msbExponents = ( msbBitCount - 1 ) : -1 : 0;
       msbWeights = 2 .^ msbExponents;
       msbWeights = normrnd( msbWeights, p.mismatchStd .* sqrt( msbWeights ) );
       capacitorArray.msbCapacitanceFemtofarads = p.unitCapacitanceFemtofarads * msbWeights;

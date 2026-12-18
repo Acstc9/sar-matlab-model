@@ -6,8 +6,8 @@ function plotEnobDistribution( enobBits, meanEnobBits, sdEnobBits, p )
   binCenters = binEdges( 1 : end - 1 ) + p.enobBinWidth / 2;
   figure( 'Color', 'w', 'Position', [ 100, 50, 850, 1100 ] );
   layout = tiledlayout( levelCount, 1, 'TileSpacing', 'compact' );
-  title( layout, [ 'ENOB Distribution  |  ', cdacLabel( p ) ] );
-  subtitle( layout, sprintf( '%d arrays per mismatch level  |  %.3g bit per bin', p.monteCarloRuns, p.enobBinWidth ) );
+  title( layout, 'ENOB Distribution' );
+  subtitle( layout, sprintf( '%s  |  %d arrays per level  |  %.3g bit per bin', cdacLabel( p ), p.monteCarloRuns, p.enobBinWidth ) );
   xlabel( layout, 'ENOB (bits)' );
   ylabel( layout, 'Number of ADCs' );
   for iLevel = 1 : levelCount

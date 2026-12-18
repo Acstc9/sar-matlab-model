@@ -1,4 +1,4 @@
-function [dnlLsb, inlLsb] = codeDensityTest( binaryCodes, p )
+function transitionVolts = transitionsFromHistogram( binaryCodes, p )
   %% Count the occurrences of each output code
   decimalCodes = bi2de( binaryCodes, 'left-msb' );
   codeCounts = histcounts( decimalCodes, 0 : p.codeCount )';
@@ -10,6 +10,4 @@ function [dnlLsb, inlLsb] = codeDensityTest( binaryCodes, p )
   else
     transitionVolts = p.vCM - ( p.vRef / 2 ) * cos( pi * fractionBelowTransition );
   end
-
-  [dnlLsb, inlLsb] = linearityFromTransitions( transitionVolts, p );
 end

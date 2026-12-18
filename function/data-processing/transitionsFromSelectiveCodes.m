@@ -1,4 +1,4 @@
-function [dnlLsb, inlLsb] = selectiveCodeTest( binaryCodes, p )
+function transitionVolts = transitionsFromSelectiveCodes( binaryCodes, p )
   decimalCodes = bi2de( binaryCodes, 'left-msb' );
   measurementCodes = decimalCodes( 1 : p.measurementSampleCount );
   codeCounts = histcounts( measurementCodes, 0 : p.codeCount )';
@@ -8,6 +8,10 @@ function [dnlLsb, inlLsb] = selectiveCodeTest( binaryCodes, p )
   for iBit = 1 : p.resolutionBits
     code = p.representativeCodes( iBit );
     widthsLsb( code : 2 ^ iBit : end ) = codeCounts( code + 1 ) / p.samplesPerLsb;
+  end
+  if p.switchingScheme == "imcs"
+    % Each even IMCS transition bisects its neighbors when no codes are missing.
+    widthsLsb( 2 : 2 : end ) = widthsLsb( 1 : 2 : end );
   end
   firstTransitionLsb = codeCounts( 1 ) / p.samplesPerLsb;
   intervalWidthsLsb = [ firstTransitionLsb; widthsLsb ];
@@ -22,5 +26,4 @@ function [dnlLsb, inlLsb] = selectiveCodeTest( binaryCodes, p )
   intervalWidthsLsb = intervalWidthsLsb + errorLsb / transitionCode;
   transitionsLsb = cumsum( intervalWidthsLsb );
   transitionVolts = transitionsLsb * p.nominalLsbVolts;
-  [dnlLsb, inlLsb] = linearityFromTransitions( transitionVolts, p );
 end
