@@ -1,6 +1,6 @@
-function cdacOutputVolts = bridgeCDAC( capacitorArray, inputVolts, samplingTopPlateVolts, bottomPlateVolts )
-  msbSampledChargeFemtocoulombs = capacitorArray.msbTotalCapacitanceFemtofarads * ( samplingTopPlateVolts - inputVolts );
-  lsbSampledChargeFemtocoulombs = capacitorArray.lsbTotalCapacitanceFemtofarads * ( samplingTopPlateVolts - inputVolts );
+function cdacOutputVolts = bridgeCDAC( capacitorArray, samplingBottomPlateVolts, samplingTopPlateVolts, bottomPlateVolts )
+  msbSampledChargeFemtocoulombs = capacitorArray.msbTotalCapacitanceFemtofarads * ( samplingTopPlateVolts - samplingBottomPlateVolts );
+  lsbSampledChargeFemtocoulombs = capacitorArray.lsbTotalCapacitanceFemtofarads * ( samplingTopPlateVolts - samplingBottomPlateVolts );
 
   msbBitCount = numel( capacitorArray.msbCapacitanceFemtofarads );
   msbBottomPlateVolts = bottomPlateVolts( 1 : msbBitCount );

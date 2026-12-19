@@ -23,8 +23,13 @@ end
 function drawDeviation( deviation, metric, peak, p )
   nexttile;
   hold on;
-  cbw = plot( deviation.binarySd, 'b-', 'LineWidth', p.lineWidthPoints );
-  bridgeLine = plot( deviation.bridgeSd, 'r--', 'LineWidth', p.lineWidthPoints );
+  [ ~, scheme, bridge ] = cdacLabel( p );
+  curves = plot( deviation.binarySd, 'b-', 'LineWidth', p.lineWidthPoints, 'DisplayName', 'CBW' );
+  info = { sprintf( 'CBW \\sigma_{%s} max = %.2f LSB', metric, max( deviation.binarySd ) ) };
+  if ~isempty( deviation.bridgeSd )
+    curves( 2 ) = plot( deviation.bridgeSd, 'r--', 'LineWidth', p.lineWidthPoints, 'DisplayName', bridge );
+    info{ 2 } = sprintf( 'Bridge \\sigma_{%s} max = %.2f LSB', metric, max( deviation.bridgeSd ) );
+  end
 
   % Follow the highest binary peaks seen from either end of the code range.
   leftPeaks = deviation.binarySd == cummax( deviation.binarySd );
@@ -44,17 +49,12 @@ function drawDeviation( deviation, metric, peak, p )
   boxCodes = selectedCodes + halfWidth * [ -1; 1; 1; -1 ];
   patch( boxCodes, limits( [ 2, 2, 3, 3 ], : ), orange, 'EdgeColor', 'none' );
   hold off;
-  [ ~, scheme, bridge ] = cdacLabel( p );
   title( [ scheme, '  |  Standard Deviation of ', metric ] );
   xlabel( 'Code' );
   ylabel( [ '\sigma_{', metric, '} (LSB)' ] );
   xlim( [ 0, p.codeCount - 1 ] );
   ylim( [ 0, 1.25 * peak ] );
-  legend( [ cbw, bridgeLine ], { 'CBW', bridge }, 'Location', 'northeast', 'FontWeight', 'bold' );
-  info = {
-    sprintf( 'CBW \\sigma_{%s} max = %.2f LSB', metric, max( deviation.binarySd ) )
-    sprintf( 'Bridge \\sigma_{%s} max = %.2f LSB', metric, max( deviation.bridgeSd ) )
-  };
+  legend( curves, 'Location', 'northeast', 'FontWeight', 'bold' );
   text( 0.01, 0.98, info, 'Units', 'normalized', 'VerticalAlignment', 'top', 'FontWeight', 'bold' );
   box on;
   grid on;

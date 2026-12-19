@@ -19,6 +19,10 @@ function [medianEnobBits, msbHighEnobBits] = simEnobVsMismatch( p )
   %% MSB high, all other capacitors low
   p.mismatchStd = 0;
   nominalArray = synthesizeCDAC( p );
+  msbBranches = 1;
+  if p.switchingScheme == "split"
+    msbBranches = 1 : p.resolutionBits;
+  end
   msbHighEnobBits = nan( size( p.worstCaseMismatchValues ) );
 
   for iLevel = 1 : numel( p.worstCaseMismatchValues )
@@ -26,7 +30,7 @@ function [medianEnobBits, msbHighEnobBits] = simEnobVsMismatch( p )
     switch p.cdacType
       case "binary"
         capacitorArray.capacitanceFemtofarads = nominalArray.capacitanceFemtofarads * ( 1 - mismatch );
-        capacitorArray.capacitanceFemtofarads( 1 ) = nominalArray.capacitanceFemtofarads( 1 ) * ( 1 + mismatch );
+        capacitorArray.capacitanceFemtofarads( msbBranches ) = nominalArray.capacitanceFemtofarads( msbBranches ) * ( 1 + mismatch );
         capacitorArray.totalCapacitanceFemtofarads = sum( capacitorArray.capacitanceFemtofarads );
       case "bridge"
         capacitorArray.msbCapacitanceFemtofarads = nominalArray.msbCapacitanceFemtofarads * ( 1 - mismatch );

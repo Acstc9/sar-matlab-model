@@ -4,7 +4,7 @@ function p = createADCParameters( cdacType )
   end
   %% Shared ADC and mismatch settings
   p.cdacType = string( cdacType );
-  p.switchingScheme = "conventional"; % "conventional" or "imcs"
+  p.switchingScheme = "conventional"; % "conventional", "mcs", "imcs" or "split" (binary only)
   p.msbBitCount = 6;
   p.lsbBitCount = 6;
   p.resolutionBits = p.msbBitCount + p.lsbBitCount;

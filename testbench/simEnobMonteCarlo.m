@@ -1,8 +1,12 @@
 p = configEnobMonteCarlo();
 inputVoltageSamples = generateSineSamples( p );
 levelCount = numel( p.monteCarloMismatchLevels );
+enobDistribution = struct();
 
 for cdacType = [ "binary", "bridge" ]
+  if cdacType == "bridge" && p.switchingScheme == "split"
+    continue
+  end
   p.cdacType = cdacType;
   enobBits = nan( p.monteCarloRuns, levelCount );
 

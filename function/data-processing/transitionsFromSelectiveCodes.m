@@ -5,12 +5,12 @@ function transitionVolts = transitionsFromSelectiveCodes( binaryCodes, p )
 
   %% Repeat each measured width at codes with the same bit changes
   widthsLsb = nan( p.codeCount - 2, 1 );
-  for iBit = 1 : p.resolutionBits
-    code = p.representativeCodes( iBit );
-    widthsLsb( code : 2 ^ iBit : end ) = codeCounts( code + 1 ) / p.samplesPerLsb;
+  for iGroup = 1 : numel( p.representativeCodes )
+    code = p.representativeCodes( iGroup );
+    widthsLsb( code : p.codeStrides( iGroup ) : end ) = codeCounts( code + 1 ) / p.samplesPerLsb;
   end
-  if p.switchingScheme == "imcs"
-    % Each even IMCS transition bisects its neighbors when no codes are missing.
+  if p.switchingScheme == "mcs" || p.switchingScheme == "imcs"
+    % Each even MCS or IMCS transition bisects its neighbors when no codes are missing.
     widthsLsb( 2 : 2 : end ) = widthsLsb( 1 : 2 : end );
   end
   firstTransitionLsb = codeCounts( 1 ) / p.samplesPerLsb;

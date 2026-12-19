@@ -11,6 +11,11 @@ end
 function [results, inl, dnl] = simulateScheme( scheme, p, inputVoltageSamples )
   p.switchingScheme = scheme;
   for cdacType = [ "binary", "bridge" ]
+    if cdacType == "bridge" && scheme == "split"
+      results.bridge.dnlLsb = [];
+      results.bridge.inlLsb = [];
+      continue
+    end
     p.cdacType = cdacType;
     dnlLsb = nan( p.codeCount - 2, p.staticMonteCarloRuns );
     inlLsb = nan( p.codeCount - 1, p.staticMonteCarloRuns );
