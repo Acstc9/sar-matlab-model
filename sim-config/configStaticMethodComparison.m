@@ -4,6 +4,7 @@ function p = configStaticMethodComparison( adc )
   end
   p = adc;
   p.testType = "compare";
+  p.mismatchLevels = adc.mismatchLevels( adc.mismatchLevels > 0 );
   p.sine = configSineHistogram( adc );
   p.dc = configCodeTransition( adc );
   if adc.testType == "selective"
