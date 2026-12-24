@@ -23,9 +23,11 @@ Set the default CDAC, switching scheme and shared mismatch levels in [createADCP
 | [ENOB Monte Carlo](testbench/simEnobMonteCarlo.m) | [Binary](figures/single-ended-conventional-binary-enob-distribution.png) · [Bridge](figures/single-ended-conventional-bridge-enob-distribution.png) | [Binary](figures/single-ended-imcs-binary-enob-distribution.png) · [Bridge](figures/single-ended-imcs-bridge-enob-distribution.png) |
 | [INL and DNL Monte Carlo](testbench/simStaticMonteCarlo.m) | [Binary and bridge](figures/single-ended-conventional-static-monte-carlo.png) | — |
 
-The INL and DNL comparison uses unit-capacitor mismatch levels of 0.25%, 0.5%, 0.75% and 1%. FFT and individual static tests also include 0%.
+The INL and DNL comparison uses unit-capacitor mismatch levels of 0.25%, 0.5%, 0.75% and 1%. FFT and individual static tests also include 0%. [Compare ADC conversion counts and runtime at 1% mismatch](figures/static-test-runtime.png).
 
 Run individual static tests with a [ramp](testbench/simRampHistogram.m), [sine wave](testbench/simSineHistogram.m), [DC bisection](testbench/simCodeTransition.m) or [selective codes](testbench/simSelectiveCode.m) (binary only). Static and transient tests use a noiseless comparator by default.
+
+Each individual static test plots the [SAR decision tree](function/plotting/plotDecisionTree.m) at the last mismatch level. Use `plotDecisionTree( transitionVolts, p, 3 )` to view the third level (0.5% by default) without rerunning the test.
 
 Run [simTransientComparison](testbench/simTransientComparison.m) to compare top-plate voltages at [0.65 V](sim-config/configTransient.m) and net switching energy per conversion across all 4,096 codes. With [ideal binary arrays](sim-config/configTransientComparison.m), MCS and IMCS give identical energy at every code.
 
