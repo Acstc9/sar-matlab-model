@@ -3,5 +3,7 @@ function p = configCodeTransition( p )
     p = createADCParameters()
   end
   p.testType = "transition";
+
+  %% User settings
   p.transitionToleranceLsb = 0.01;
 end

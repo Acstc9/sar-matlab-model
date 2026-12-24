@@ -4,10 +4,13 @@ function p = configSelectiveCode( p )
   end
   p.cdacType = "binary";
   p.testType = "selective";
+
+  %% User settings
   p.samplesPerLsb = 256;
   p.marginLsb = 10;
   p.calibrationWidthLsb = 2;
 
+  %% Derived parameters
   p.calibrationStartLsb = p.codeCount - 2;
 
   % Group by trailing ones. Split switching also groups even codes by trailing zeros.

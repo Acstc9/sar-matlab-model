@@ -3,10 +3,13 @@ function p = configSineHistogram( p )
     p = createADCParameters()
   end
   p.testType = "static";
+
+  %% User settings
   p.dnlToleranceLsb = 0.1;
   p.dnlConfidenceLevel = 0.99;
   p.staticToneFractionOfNyquist = 0.5;
 
+  %% Derived parameters
   % Set the record length and select a coprime cycle count.
   normalCutoff = norminv( ( 1 + p.dnlConfidenceLevel ) / 2 );
   minimumSampleCount = pi * ( p.codeCount / 2 ) * ( normalCutoff / p.dnlToleranceLsb ) ^ 2;

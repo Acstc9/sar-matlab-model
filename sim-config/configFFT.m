@@ -3,6 +3,8 @@ function p = configFFT( p )
     p = createADCParameters()
   end
   p.testType = "fft";
+
+  %% User settings
   p.sampleCount = 2 ^ 10;
   p.inputCycleCount = 61;
   p.measureSwitchingEnergy = false;

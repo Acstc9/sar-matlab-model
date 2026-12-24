@@ -2,14 +2,14 @@
 
 Compare linearity, ENOB and switching energy in a 12-bit single-ended SAR ADC with a binary-weighted or bridge CDAC.
 
-[Block diagram](figures/blockDiagram.drawio) · [Switching energy](figures/single-ended-switching-energy-comparison.png)
+[Block diagram](figures/blockDiagram.drawio) · [CDAC transient and switching energy](figures/single-ended-conventional-binary-cdac-transient.png)
 
 ## Quick start
 
-1. Add `testbench`, `sim-config`, `adc-core-models`, `cdac-models`, `switching-schemes/single-ended` and `function` (including its subfolders) to the MATLAB path.
+1. Add `testbench`, `sim-config`, `adc-core-models`, `cdac-models` and `function` (including its subfolders) to the MATLAB path.
 2. Run `simFFT` to plot the spectrum and read SNDR and ENOB. The default 6+6 bridge with conventional switching gives 11.954 bits of ENOB at zero mismatch.
 
-Choose the CDAC, mismatch and switching scheme in [ADC settings](sim-config/private/createADCParameters.m). Both CDACs support `conventional`, `mcs` and `imcs`. Only `binary` supports `split`.
+Set the default CDAC, switching scheme and shared mismatch levels in [createADCParameters.m](sim-config/createADCParameters.m). Both CDACs support [`conventional`](adc-core-models/conventionalSarADC.m), [`mcs`](adc-core-models/mcsSarADC.m) and [`imcs`](adc-core-models/imcsSarADC.m). Only `binary` supports [`split`](adc-core-models/splitCapacitorSarADC.m).
 
 ## Testbenches and plots
 
@@ -25,6 +25,8 @@ The INL and DNL comparison uses unit-capacitor mismatch levels of 0.25%, 0.5%, 0
 
 Run individual static tests with a [ramp](testbench/simRampHistogram.m), [sine wave](testbench/simSineHistogram.m), [DC bisection](testbench/simCodeTransition.m) or [selective codes](testbench/simSelectiveCode.m) (binary only).
 
-Each test has a [configuration file](sim-config). To measure switching energy, set `p.measureSwitchingEnergy = true` in [configFFT.m](sim-config/configFFT.m).
+Run [simTransient](testbench/simTransient.m) for one conversion at the [configured input](sim-config/configTransient.m). Each bit trial shows the settled top-plate voltage and net switching energy. For the average over a sine record, enable `p.measureSwitchingEnergy` in [configFFT.m](sim-config/configFFT.m).
+
+Edit test-specific values under `User settings` in the corresponding [configuration file](sim-config).
 
 Requires Communications Toolbox, Statistics and Machine Learning Toolbox, and Richard Schreier’s Delta Sigma Toolbox. Parallel Monte Carlo runs also require Parallel Computing Toolbox.

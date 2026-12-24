@@ -1,4 +1,5 @@
 function transitionVolts = measureDCTransitions( capacitorArray, p )
+  sarADC = selectSarADC( p );
   toleranceVolts = p.transitionToleranceLsb * p.nominalLsbVolts;
   transitionVolts = nan( p.codeCount - 1, 1 );
 
@@ -7,7 +8,7 @@ function transitionVolts = measureDCTransitions( capacitorArray, p )
     highVolts = p.vRef;
     while highVolts - lowVolts > toleranceVolts
       trialVolts = ( lowVolts + highVolts ) / 2;
-      bits = singleEndedSarADC( capacitorArray, p, trialVolts );
+      bits = sarADC( capacitorArray, p, trialVolts );
       if bi2de( bits, 'left-msb' ) >= iCode
         highVolts = trialVolts;
       else
