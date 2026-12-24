@@ -2,7 +2,7 @@
 
 Compare linearity, ENOB and switching energy in a 12-bit single-ended SAR ADC with a binary-weighted or bridge CDAC.
 
-[Block diagram](figures/blockDiagram.drawio) · [CDAC transient and switching energy](figures/single-ended-conventional-binary-cdac-transient.png)
+[Block diagram](figures/blockDiagram.drawio) · [CDAC waveforms and switching energy across four schemes](figures/single-ended-binary-cdac-transient-comparison.png)
 
 ## Quick start
 
@@ -25,7 +25,9 @@ The INL and DNL comparison uses unit-capacitor mismatch levels of 0.25%, 0.5%, 0
 
 Run individual static tests with a [ramp](testbench/simRampHistogram.m), [sine wave](testbench/simSineHistogram.m), [DC bisection](testbench/simCodeTransition.m) or [selective codes](testbench/simSelectiveCode.m) (binary only).
 
-Run [simTransient](testbench/simTransient.m) for one conversion at the [configured input](sim-config/configTransient.m). Each bit trial shows the settled top-plate voltage and net switching energy. For the average over a sine record, enable `p.measureSwitchingEnergy` in [configFFT.m](sim-config/configFFT.m).
+Run [simTransientComparison](testbench/simTransientComparison.m) to compare top-plate voltage and net switching energy by bit trial. At [0.65 V](sim-config/configTransient.m) with [zero mismatch](sim-config/configTransientComparison.m), all four binary CDAC schemes produce code `101001100110` in one 12-bit conversion.
+
+Use [simTransient](testbench/simTransient.m) for a single scheme on either CDAC. For average switching energy over a sine record, enable `p.measureSwitchingEnergy` in [configFFT.m](sim-config/configFFT.m).
 
 Edit test-specific values under `User settings` in the corresponding [configuration file](sim-config).
 
