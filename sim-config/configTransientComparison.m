@@ -4,4 +4,7 @@ function p = configTransientComparison()
   %% User settings
   p.switchingScheme = [ "conventional", "split", "mcs", "imcs" ];
   p.mismatchStd = 0;
+
+  %% Derived parameters
+  p.sampleCount = p.codeCount;
 end

@@ -35,6 +35,6 @@ function [binaryCode, switchingEnergyFemtojoules, transient] = splitCapacitorSar
       end
     end
 
-    binaryCode( iBit ) = comparatorReferenceVolts >= cdacOutputVolts;
+    binaryCode( iBit ) = comparator( comparatorReferenceVolts, cdacOutputVolts, p );
   end
 end

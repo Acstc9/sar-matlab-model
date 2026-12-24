@@ -39,6 +39,6 @@ function [binaryCode, switchingEnergyFemtojoules, transient] = conventionalSarAD
       end
     end
 
-    binaryCode( iBit ) = comparatorReferenceVolts >= cdacOutputVolts;
+    binaryCode( iBit ) = comparator( comparatorReferenceVolts, cdacOutputVolts, p );
   end
 end

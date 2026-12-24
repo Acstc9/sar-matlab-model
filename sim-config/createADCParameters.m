@@ -12,6 +12,7 @@ function p = createADCParameters( cdacType )
   p.sampleRateHz = 1e6;
   p.mismatchLevels = linspace( 0, 0.01, 5 );
   p.mismatchStd = 0.01; % A single CDAC draw
+  p.comparatorNoiseStdVolts = 0;
   p.lineWidthPoints = 2.5;
 
   %% Derived parameters

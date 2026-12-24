@@ -1,13 +1,15 @@
 # SAR ADC MATLAB Model
 
-Compare linearity, ENOB and switching energy in a 12-bit single-ended SAR ADC with a binary-weighted or bridge CDAC.
+Compare linearity, ENOB and switching energy in a 12-bit single-ended SAR ADC with a [binary-weighted](function/synthesizeBinaryCDAC.m) or [bridge](function/synthesizeBridgeCDAC.m) CDAC.
 
-[Block diagram](figures/blockDiagram.drawio) · [CDAC waveforms and switching energy across four schemes](figures/single-ended-binary-cdac-transient-comparison.png)
+[Block diagram](figures/blockDiagram.drawio) · [CDAC transient waveforms](figures/single-ended-binary-cdac-transient-comparison.png) · [Switching energy vs. code](figures/single-ended-binary-switching-energy-vs-code.png)
 
 ## Quick start
 
 1. Add `testbench`, `sim-config`, `adc-core-models`, `cdac-models` and `function` (including its subfolders) to the MATLAB path.
-2. Run `simFFT` to plot the spectrum and read SNDR and ENOB. The default 6+6 bridge with conventional switching gives 11.954 bits of ENOB at zero mismatch.
+2. Run `simFFT` to plot the spectrum and read SNDR and ENOB. In [configFFT.m](sim-config/configFFT.m#L9), set `p.inputFrequencyHz` in Hz or leave it empty for one random coherent tone per sweep. Noncoherent tones can lower the reported SNDR through spectral leakage.
+
+FFT and ENOB tests use 1/6 LSB RMS comparator noise. At 59,570.3125 Hz, the default 6+6 bridge gives 11.954 bits with zero mismatch and comparator noise disabled.
 
 Set the default CDAC, switching scheme and shared mismatch levels in [createADCParameters.m](sim-config/createADCParameters.m). Both CDACs support [`conventional`](adc-core-models/conventionalSarADC.m), [`mcs`](adc-core-models/mcsSarADC.m) and [`imcs`](adc-core-models/imcsSarADC.m). Only `binary` supports [`split`](adc-core-models/splitCapacitorSarADC.m).
 
@@ -23,9 +25,9 @@ Set the default CDAC, switching scheme and shared mismatch levels in [createADCP
 
 The INL and DNL comparison uses unit-capacitor mismatch levels of 0.25%, 0.5%, 0.75% and 1%. FFT and individual static tests also include 0%.
 
-Run individual static tests with a [ramp](testbench/simRampHistogram.m), [sine wave](testbench/simSineHistogram.m), [DC bisection](testbench/simCodeTransition.m) or [selective codes](testbench/simSelectiveCode.m) (binary only).
+Run individual static tests with a [ramp](testbench/simRampHistogram.m), [sine wave](testbench/simSineHistogram.m), [DC bisection](testbench/simCodeTransition.m) or [selective codes](testbench/simSelectiveCode.m) (binary only). Static and transient tests use a noiseless comparator by default.
 
-Run [simTransientComparison](testbench/simTransientComparison.m) to compare top-plate voltage and net switching energy by bit trial. At [0.65 V](sim-config/configTransient.m) with [zero mismatch](sim-config/configTransientComparison.m), all four binary CDAC schemes produce code `101001100110` in one 12-bit conversion.
+Run [simTransientComparison](testbench/simTransientComparison.m) to compare top-plate voltages at [0.65 V](sim-config/configTransient.m) and net switching energy per conversion across all 4,096 codes. With [ideal binary arrays](sim-config/configTransientComparison.m), MCS and IMCS give identical energy at every code.
 
 Use [simTransient](testbench/simTransient.m) for a single scheme on either CDAC. For average switching energy over a sine record, enable `p.measureSwitchingEnergy` in [configFFT.m](sim-config/configFFT.m).
 

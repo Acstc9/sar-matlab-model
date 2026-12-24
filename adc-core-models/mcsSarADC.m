@@ -42,6 +42,6 @@ function [binaryCode, switchingEnergyFemtojoules, transient] = mcsSarADC( capaci
       end
     end
 
-    binaryCode( iBit ) = cdacOutputVolts >= comparatorReferenceVolts;
+    binaryCode( iBit ) = comparator( cdacOutputVolts, comparatorReferenceVolts, p );
   end
 end
